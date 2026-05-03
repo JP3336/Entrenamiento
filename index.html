@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2f6f4e">
+  <title>Mi Entrenamiento</title>
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root{
+      --bg:#f3f6f2; --card:#ffffff; --primary:#2f6f4e; --dark:#1f4d36;
+      --soft:#e7f2eb; --accent:#f2b84b; --text:#1f2933; --muted:#6b7280;
+      --border:#d8e0d7; --danger:#b45309;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;overflow-x:hidden}
+    body{
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+      background:var(--bg); color:var(--text); font-size:16px; line-height:1.45;
+    }
+    header{
+      background:linear-gradient(135deg,var(--primary),var(--dark));
+      color:white; padding:24px 16px 22px; text-align:center;
+      position:sticky; top:0; z-index:10; box-shadow:0 4px 12px rgba(0,0,0,.12);
+    }
+    header h1{margin:0;font-size:1.55rem}
+    header p{margin:6px 0 0;opacity:.94}
+    main{max-width:900px;margin:0 auto;padding:14px}
+    .card{
+      background:var(--card); border:1px solid var(--border); border-radius:18px;
+      padding:16px; margin-bottom:16px; box-shadow:0 4px 14px rgba(0,0,0,.06);
+    }
+    h2{color:var(--primary);margin:0 0 12px;font-size:1.38rem}
+    h3{color:var(--dark);margin:16px 0 8px;font-size:1.1rem}
+    label{display:block;font-weight:800;margin:12px 0 6px}
+    input,textarea{
+      width:100%; border:1px solid var(--border); border-radius:13px; padding:13px;
+      font:inherit; font-size:16px; background:white;
+    }
+    input[type=number]{font-size:20px;font-weight:800}
+    textarea{min-height:82px;resize:vertical}
+    button{
+      width:100%; border:0; border-radius:999px; padding:14px 16px; margin-top:10px;
+      background:var(--primary); color:white; font-weight:900; font-size:17px; cursor:pointer;
+    }
+    button.secondary{background:var(--muted)}
+    button.danger{background:var(--danger)}
+    .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+    .tab{
+      border:1px solid var(--border); background:white; border-radius:999px; padding:10px 8px;
+      text-align:center; font-weight:800; font-size:.9rem; color:var(--dark);
+    }
+    .tab.active{background:var(--primary); color:white; border-color:var(--primary)}
+    .exercise{
+      background:#fbfdfb; border:1px solid var(--border); border-radius:16px;
+      padding:14px; margin:12px 0;
+    }
+    .exercise-title{display:block;font-size:1.05rem;color:var(--dark);font-weight:900;margin-bottom:4px}
+    .small{color:var(--muted);font-size:.92rem;margin:4px 0}
+    .hint{background:#fff8e6;border-left:5px solid var(--accent);padding:12px;border-radius:12px;margin-bottom:14px}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+    .stat{background:var(--soft);padding:12px;border-radius:14px;text-align:center}
+    .stat strong{display:block;font-size:1.65rem;color:var(--dark)}
+    .progress{height:18px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin:10px 0}
+    .bar{height:100%;width:0%;background:var(--accent);transition:width .25s ease}
+    .log{background:white;border:1px solid var(--border);border-left:5px solid var(--primary);border-radius:14px;padding:12px;margin-bottom:10px}
+    .log-head{display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:900;margin-bottom:8px}
+    .pill{background:var(--soft);color:var(--dark);border-radius:999px;padding:4px 9px;font-size:.82rem;white-space:nowrap}
+    .saved-row{border-top:1px solid var(--border);padding:8px 0;display:grid;grid-template-columns:1fr auto;gap:10px}
+    .saved-row:first-of-type{border-top:0}
+    .saved-value{font-weight:900;color:var(--dark)}
+    canvas{width:100%;height:260px;border:1px solid var(--border);border-radius:16px;background:white;margin-top:12px}
+    .plan-grid{display:grid;grid-template-columns:1fr;gap:10px}
+    .plan-day{border-left:5px solid var(--primary);background:#fbfdfb;border-radius:14px;padding:12px;border-top:1px solid var(--border);border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
+    .plan-day strong{color:var(--dark)}
+    ul{margin:8px 0 0;padding-left:20px}
+    li{margin-bottom:4px}
+    @media(min-width:720px){
+      main{padding:18px}
+      button{width:auto;padding-left:24px;padding-right:24px}
+      .plan-grid{grid-template-columns:repeat(2,1fr)}
+    }
+    @media(max-width:430px){
+      main{padding:10px}
+      .card{padding:14px;border-radius:15px}
+      header h1{font-size:1.35rem}
+      .tabs{grid-template-columns:repeat(2,1fr)}
+      .stats{grid-template-columns:1fr}
+      .saved-row{grid-template-columns:1fr}
+      canvas{height:220px}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Mi Entrenamiento</h1>
+  <p>Registro diario con repeticiones reales</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Registrar entrenamiento</h2>
+    <div class="hint">Elige el tipo de entrenamiento y escribe lo que has hecho realmente en cada ejercicio.</div>
+    <label for="date">Fecha</label>
+    <input id="date" type="date">
+    <label>Tipo</label>
+    <div class="tabs" id="tabs"></div>
+    <div id="form"></div>
+    <label for="feeling">Cómo me siento</label>
+    <textarea id="feeling" placeholder="Ejemplo: bien, cansado, molestias leves, buena energía..."></textarea>
+    <button onclick="saveTraining()">Guardar entrenamiento</button>
+  </section>
+
+  <section class="card">
+    <h2>Progreso</h2>
+    <div class="progress"><div class="bar" id="progressBar"></div></div>
+    <p class="small" id="progressText">0 sesiones guardadas.</p>
+    <div class="stats">
+      <div class="stat"><strong id="sessions">0</strong>Sesiones</div>
+      <div class="stat"><strong id="exercisesDone">0</strong>Ejercicios</div>
+      <div class="stat"><strong id="totalVolume">0</strong>Total</div>
+    </div>
+    <canvas id="chart" width="900" height="320"></canvas>
+  </section>
+
+  <section class="card">
+    <h2>Historial</h2>
+    <div id="history"></div>
+    <button class="danger" onclick="clearHistory()">Borrar historial</button>
+  </section>
+
+  <section class="card">
+    <h2>Plan semanal</h2>
+    <div class="plan-grid">
+      <div class="plan-day"><strong>Lunes — Fuerza</strong><ul><li>12 sentadillas</li><li>8–12 flexiones</li><li>10 zancadas por pierna</li><li>30–40 seg plancha</li></ul></div>
+      <div class="plan-day"><strong>Martes — Cardio</strong><ul><li>10 rondas 30/30</li><li>Cardio total</li></ul></div>
+      <div class="plan-day"><strong>Miércoles — Fuerza</strong><ul><li>12 sentadillas</li><li>8–12 flexiones</li><li>10 zancadas por pierna</li><li>30–40 seg plancha</li></ul></div>
+      <div class="plan-day"><strong>Jueves — Pilates</strong><ul><li>Clase de Pilates</li><li>Sin tabla extra</li></ul></div>
+      <div class="plan-day"><strong>Viernes — Cardio</strong><ul><li>10 rondas 30/30</li><li>Cardio total</li></ul></div>
+      <div class="plan-day"><strong>Sábado — Pilates</strong><ul><li>Clase de Pilates</li><li>Sin tabla extra</li></ul></div>
+      <div class="plan-day"><strong>Domingo — Movilidad</strong><ul><li>2 min gato-vaca</li><li>2 min movilidad cadera</li><li>3 min piernas</li><li>3 min respiración</li></ul></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const ROUTINES = {
+  fuerza:{label:"Fuerza",fields:[
+    {name:"12 sentadillas",unit:"repeticiones",placeholder:"Ej: 12"},
+    {name:"8–12 flexiones",unit:"repeticiones",placeholder:"Ej: 10"},
+    {name:"10 zancadas por pierna",unit:"repeticiones",placeholder:"Ej: 10"},
+    {name:"30–40 seg plancha",unit:"segundos",placeholder:"Ej: 35"}
+  ]},
+  cardio:{label:"Cardio",fields:[
+    {name:"10 rondas 30 seg rápido + 30 seg suave",unit:"rondas",placeholder:"Ej: 10"},
+    {name:"Cardio total",unit:"minutos",placeholder:"Ej: 10"}
+  ]},
+  pilates:{label:"Pilates",fields:[
+    {name:"Clase de Pilates",unit:"minutos",placeholder:"Ej: 50"}
+  ]},
+  movilidad:{label:"Movilidad",fields:[
+    {name:"2 min gato-vaca",unit:"minutos",placeholder:"Ej: 2"},
+    {name:"2 min movilidad de cadera",unit:"minutos",placeholder:"Ej: 2"},
+    {name:"3 min estiramiento de piernas",unit:"minutos",placeholder:"Ej: 3"},
+    {name:"3 min respiración profunda",unit:"minutos",placeholder:"Ej: 3"}
+  ]}
+};
+let currentType = "fuerza";
+
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+function getLogs(){ return JSON.parse(localStorage.getItem("mi_entrenamiento_logs_v2") || "[]"); }
+function setLogs(logs){ localStorage.setItem("mi_entrenamiento_logs_v2", JSON.stringify(logs)); }
+
+function renderTabs(){
+  document.getElementById("tabs").innerHTML = Object.keys(ROUTINES).map(key => {
+    const active = key === currentType ? " active" : "";
+    return `<button type="button" class="tab${active}" onclick="setType('${key}')">${ROUTINES[key].label}</button>`;
+  }).join("");
+}
+function setType(type){ currentType = type; renderTabs(); renderForm(); }
+function renderForm(){
+  const routine = ROUTINES[currentType];
+  document.getElementById("form").innerHTML = `
+    <h3>${routine.label}</h3>
+    ${routine.fields.map((field,index)=>`
+      <div class="exercise">
+        <span class="exercise-title">${field.name}</span>
+        <p class="small">Unidad: ${field.unit}</p>
+        <label for="field_${index}">Cantidad realmente hecha</label>
+        <input id="field_${index}" type="number" inputmode="numeric" min="0" step="1" placeholder="${field.placeholder}">
+      </div>`).join("")}`;
+}
+function saveTraining(){
+  const date = document.getElementById("date").value;
+  const feeling = document.getElementById("feeling").value.trim();
+  const routine = ROUTINES[currentType];
+  if(!date){ alert("Pon una fecha."); return; }
+  const items = routine.fields.map((field,index)=>{
+    const raw = document.getElementById("field_" + index).value;
+    return {name:field.name, value: raw === "" ? 0 : Number(raw), unit:field.unit};
+  });
+  const hasValue = items.some(item => item.value > 0);
+  if(!hasValue && !feeling){ alert("Escribe al menos una cantidad o cómo te sientes."); return; }
+  const logs = getLogs();
+  logs.unshift({id:Date.now(), date, type:routine.label, typeKey:currentType, feeling, items});
+  setLogs(logs);
+  document.getElementById("feeling").value = "";
+  renderForm();
+  renderAll();
+}
+function deleteLog(id){ setLogs(getLogs().filter(log => log.id !== id)); renderAll(); }
+function clearHistory(){ if(confirm("¿Seguro que quieres borrar todo el historial?")){ localStorage.removeItem("mi_entrenamiento_logs_v2"); renderAll(); } }
+function escapeHtml(text){ return text.replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m])); }
+function renderHistory(logs){
+  const history = document.getElementById("history");
+  if(!logs.length){ history.innerHTML = `<p class="small">Todavía no hay entrenamientos guardados.</p>`; return; }
+  history.innerHTML = logs.map(log => `
+    <div class="log">
+      <div class="log-head"><span>${log.date}</span><span class="pill">${log.type}</span></div>
+      ${log.items.map(item => `
+        <div class="saved-row"><span>${item.name}</span><span class="saved-value">${item.value} ${item.unit}</span></div>
+      `).join("")}
+      ${log.feeling ? `<p><strong>Cómo me sentí:</strong> ${escapeHtml(log.feeling)}</p>` : ""}
+      <button class="secondary" onclick="deleteLog(${log.id})">Borrar este registro</button>
+    </div>`).join("");
+}
+function calculateStats(logs){
+  let total=0, exercises=0;
+  const byType = {Fuerza:0, Cardio:0, Pilates:0, Movilidad:0};
+  logs.forEach(log => log.items.forEach(item => {
+    if(item.value > 0){ total += item.value; exercises += 1; byType[log.type] = (byType[log.type] || 0) + item.value; }
+  }));
+  return {total, exercises, byType};
+}
+function renderStats(logs){
+  const stats = calculateStats(logs);
+  document.getElementById("sessions").textContent = logs.length;
+  document.getElementById("exercisesDone").textContent = stats.exercises;
+  document.getElementById("totalVolume").textContent = stats.total;
+  const pct = Math.min(100, Math.round((logs.length / 7) * 100));
+  document.getElementById("progressBar").style.width = pct + "%";
+  document.getElementById("progressText").textContent = `${logs.length} sesiones guardadas. Referencia semanal: ${pct}% de 7 sesiones.`;
+  drawChart(stats.byType);
+}
+function drawChart(data){
+  const canvas = document.getElementById("chart");
+  const ctx = canvas.getContext("2d");
+  const width = canvas.width, height = canvas.height;
+  ctx.clearRect(0,0,width,height);
+  const labels = Object.keys(data), values = Object.values(data), max = Math.max(...values, 5);
+  const pad=55, chartW=width-pad*2, chartH=height-pad*2, gap=chartW/labels.length, barW=Math.min(gap*.55,90);
+  ctx.font = "18px -apple-system, system-ui"; ctx.fillStyle = "#1f2933"; ctx.fillText("Acumulado por tipo", pad, 30);
+  ctx.strokeStyle = "#d8e0d7"; ctx.beginPath(); ctx.moveTo(pad,height-pad); ctx.lineTo(width-pad,height-pad); ctx.stroke();
+  labels.forEach((label,i)=>{
+    const value=values[i], x=pad+i*gap+(gap-barW)/2, barH=(value/max)*chartH, y=height-pad-barH;
+    ctx.fillStyle="#f2b84b"; ctx.fillRect(x,y,barW,barH);
+    ctx.fillStyle="#1f2933"; ctx.font="15px -apple-system, system-ui"; ctx.textAlign="center"; ctx.fillText(value,x+barW/2,y-8);
+    ctx.fillStyle="#6b7280"; ctx.fillText(label,x+barW/2,height-20);
+  });
+  ctx.textAlign="left";
+}
+function renderAll(){ const logs = getLogs(); renderHistory(logs); renderStats(logs); }
+document.getElementById("date").value = todayISO();
+renderTabs(); renderForm(); renderAll();
+</script>
+</body>
+</html>
